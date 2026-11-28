@@ -1,85 +1,36 @@
 """
-El club de Amigos de Siempre prepara una cena en sus instalaciones en la que desea invitar a la máxima cantidad de sus n socios. Sin embargo por protocolo cada persona invitada debe cumplir un requisito: Sólo puede ser invitada si conoce a al menos otras 4 personas invitadas.
-
-a. Nos solicitan seleccionar el mayor número posible de invitados. Proponer una estrategia greedy óptima para resolver el problema.
+Se tiene una colección de n libros con diferentes espesores, que pueden estar entre 1 y n (valores no necesariamente enteros). Tu objetivo es guardar esos libros en la menor cantidad de cajas. Todas las cajas disponibles son de la misma capacidad L (se asegura que L≥n). Obviamente, no podés partir un libro para que vaya en múltiples cajas, pero sí podés poner múltiples libros en una misma caja, siempre y cuando los espesores no superen esa capacidad L. Implementar un algoritmo Greedy que obtenga las cajas, tal que se minimicen la cantidad de cajas a utilizar. Indicar y justificar la complejidad del algoritmo implementado. Justificar por qué se trata de un algoritmo greedy. ¿El algoritmo propuesto encuentra siempre la solución óptima? Justificar. ¿Qué cambios aplicarías si supieras que los espesores sólo fueran números enteros de un rango acotado? Describir cómo afecta a la complejidad, y a su optimalidad.
 """
 
-def lista_max_invitados_a(relaciones, invitados):
-    
-    candidatos = set(invitados) # Set de invitados
-    
-    # Por cada persona, si la persona esta en invitados, sumamos la cantidad de amigos que estan en candidatos
-    grado = {
-        persona: sum(amigo in candidatos for amigo in amigos)
-        for persona, amigos in relaciones.items()
-        if persona in candidatos
-    }
+# Tenemos libros entre 1 y n espesor, tenemos que guardarlos en cajas de L capacidad
 
-    # Lista de candidatos que tienen menos 4 amigos candidatos
-    cola = [persona for persona in candidatos if grado.get(persona, 0) < 4]
+# Libros : lista espesor
+# L: espacio por cada caja
+def cant_min_cajas(libros, L):
 
-    # Por cada persona de la cola
-    while cola:
-        # Persona tiene menos de 4 amigos invitados
-        persona = cola.pop()
-        
-        # Si esta persona ya no esta en invitados continuamos
-        if persona not in candidatos:
-            continue
+    libros = sorted(libros, reverse=True) # Ordenamos los espesores de mayor a menor
+    cajas = []
 
-        # Eliminamos esta persona de invitados
-        candidatos.remove(persona)
+    # Por cada espesor de libro
+    for espesor in libros:
 
-        # Eliminamos esta persona de las relaciones en sus amigos, bajandole sus rangos
-        for amigo in relaciones.get(persona, []):
-            if amigo in candidatos:
-                grado[amigo] -= 1
-                if grado[amigo] == 4 - 1:
-                    cola.append(amigo)
+        asignado = False # Libro fue asignado a una caja?
 
-    return list(candidatos)
+        for caja in cajas: # Iteramos por cada caja
+            if sum(caja) + espesor <=L: # Si queda espacio disponible en una caja lo acomodamos
+                caja.append(espesor)
+                asignado = True
+                break # Si ya quedo asignado salimos de las cajas asi no duplicamos libros
+
+        if not asignado and espesor <= L: # Si no hubo caja a asginar la creamos
+            cajas.append([espesor])
+
+    return cajas
 
 """
-b. Los organizadores desean que cada invitado pueda conocer nuevas personas. Por lo que nos solicitan que adicionemos una nueva restricción a la invitación: Sólo puede asistir si NO conoce al menos otras 4 personas invitadas. Modifique su propuesta para satisfacer esta nueva solución.
+No, no es optimo, es un problema NP-Hard como el Bin-Packing. Esta estrategia greedy es aproximada. Es greedy ya que siempre intenta encontrar un optimo local en cada paso. Coloca un libro en la primera caja disponible sin evaluar si ese estado es el optimo para el futuro.
+
+La complejidad es O(n log n). El sorting de los espesores es O(n log n).
+
+Luego iterar por cada caja es O(n) y dentro de ella iterar por cada caja es teoricamente O(n), pero al haber N cajas estariamos en un caso donde cada caja tiene un elemento! Por lo tanto su complejidad es acotada a O(1), sin mencionar que al hallar un elemento salimos del loop. O(N).
 """
-
-# TODO Esto está mal
-
-def lista_max_invitados_b(relaciones, invitados):
-    
-    candidatos = set(invitados) # Set de invitados
-    
-    # Por cada persona, si la persona esta en invitados, sumamos la cantidad de amigos que estan en candidatos
-    grado = {
-        persona: sum(amigo in candidatos for amigo in amigos)
-        for persona, amigos in relaciones.items()
-        if persona in candidatos
-    }
-
-    # Lista de candidatos que tienen menos 4 amigos candidatos
-    cola = [persona for persona in candidatos if grado.get(persona, 0) < 4]
-
-    # Por cada persona de la cola
-    while cola:
-        # Persona tiene menos de 4 amigos invitados
-        persona = cola.pop()
-        
-        # Si esta persona ya no esta en invitados continuamos
-        if persona not in candidatos:
-            continue
-
-        # Eliminamos esta persona de invitados
-        candidatos.remove(persona)
-
-        # Eliminamos esta persona de las relaciones en sus amigos, bajandole sus rangos
-        for amigo in relaciones.get(persona, []):
-            if amigo in candidatos:
-                grado[amigo] -= 1
-                if grado[amigo] == 4 - 1:
-                    cola.append(amigo)
-
-    # Grado esta actualizado, contiene la lista de personas que están invitadas al final
-    # Buscamos de todos los invitados originales los que contengan menos de 4 personas que si estan invitadas
-    invitados_menos_4 = [persona for persona in invitados if grado.get(persona, 0) < 4]
-
-    return invitados_menos_4
