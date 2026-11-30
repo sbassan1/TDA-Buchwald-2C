@@ -1,8 +1,12 @@
 # Ejercicio 4: 
 
-> Implementar un modelo de programación lineal que resuelva el problema de Dominating Set mínimo (ejercicio 14 de BT).
+> Implementar un modelo de programación lineal que resuelva el problema de Dominating Set mínimo (ejercicio 14 de BT). 
 
-> ejercicio 14 de BT: Un set dominante (Dominating Set) de un grafo G es un subconjunto D de vértices de G, tal que para todo vértice de G: o bien (i) pertenece a D; o bien (ii) es adyacente a un vértice en D. Implementar un algoritmo que reciba un Grafo, y devuelva un dominating set de dicho grafo con la mínima cantidad de vértices.
+Ejercicio 14 de BT: Un set dominante (Dominating Set) de un grafo G es un subconjunto D de vértices de G, tal que para todo vértice de G:
+    - o bien es pertenece a D; 
+    - o bien es adyacente a un vértice en D. 
+
+> Implementar un algoritmo que reciba un Grafo, y devuelva un dominating set de dicho grafo con la mínima cantidad de vértices.
 
 ---
 
@@ -21,10 +25,13 @@
 
 ## 3. Función Objetivo
 
-$min( \sum_{i = 0}^{n} X_i ) $
+$\min (\sum_{i\in V} X_i) $
 
 ---
 
 ## 4. Restricciones
 
-$ X_v + \sum_{j\in adj(v)}^{} => 1  \quad  \forall v \in V$
+
+Cada vertice es seleccionado, o sus vecinos, no hay vertice que no cumpla
+- $ X_v + \sum_{j\in adj(v)} X_j \geq 1
+\quad \forall v\in V $

@@ -21,10 +21,13 @@
 
 ## 3. Función Objetivo
 
-$ min(\sum_{i\in V}^{} X_i)$
+$$min(\sum_{i\in V}^{} X_i)$$
 
 ---
 
 ## 4. Restricciones
 
-- $X_u + X_v >= 1 \quad \forall (u,v) \in E $
+
+Por cada vertice adyacente a V_i uno de tal par esta dentro de la solucion
+- $\sum_{j\in adj(i)} X_j \geq |adj(i)|(1-X_i)
+\quad \forall i\in V$

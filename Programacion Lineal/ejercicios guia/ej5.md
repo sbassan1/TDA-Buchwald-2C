@@ -30,4 +30,8 @@ $ min (\sum_{i=1}^{n} X_i) $
 
 Todas las Clausulas del 3-SAT deben ser verdaderas entonces, todas las variables logicas con valores 0,1 deben dar en conjunto al menos 1. 
 
+$Pos(C_j)$: son las variables positivas del conjunto j
+
+$Neg(C_j)$: son las variables negativas del conjunto j
+
 $ \sum_{i \in Pos(C_j)}^{} (X_i)  + \sum_{i\in Neg(C_j)}^{} (1-X_i) >= 1 \quad \forall C_j \in C $
