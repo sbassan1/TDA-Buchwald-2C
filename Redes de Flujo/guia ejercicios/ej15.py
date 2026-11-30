@@ -1,67 +1,57 @@
 """
-Se está formando una nueva comisión de actividades culturales de un pueblo. Cada habitante es miembro de 0 o más clubes, y de exactamente 1 partido político. Cada grupo de interés debe nombrar a un representante ante la nueva comisión de actividades culturales, con las siguientes restricciones: cada partido político no puede tener más de n/2 simpatizantes en la comisión, cada persona puede representar a solo un club, cada club debe estar representado por un miembro. Implementar un algoritmo que dada la información de los habitantes (a qué clubes son miembros, a qué partido pertenecen), nos dé una lista de representantes válidos. Indicar y justificar la complejidad del algoritmo implementado.
+En un hospital, se tiene un conjunto de médicos y un conjunto de pacientes. Cada médico tiene un horario con franjas horarias disponibles para citas médicas y su área de especialidad, y cada paciente tiene sus franjas horaria disponibles para ir al médico, junto con la información de qué tipo de especialidad requiere. Nuestro objetivo es emparejar médicos con pacientes de manera que se maximice el número total de citas médicas programadas. Se puede asumir que cada visita médica dura una cuota de tiempo fija, y que los pacientes pueden ser a priori atendidos por cualquier médico que coincida con el área de especialidad que requieren. Implementar un algoritmo que resuelva dicho problema de manera eficiente. Indicar y justificar la complejidad del algoritmo implementado.
+
+---
+
+Modelado de la Red de Flujo:
+1. Fuente (s) y Sumidero (t):
+   - Una fuente `s` conectada a todos los pacientes.
+   - Un sumidero `t` conectado desde todas las "franjas horarias de los médicos".
+
+2. Vértices y Capacidades:
+   - ($P_i$): Arista desde `s` con capacidad `1` (asumiendo que cada paciente busca 1 cita, o `k` si requiere múltiples).
+   - **Franjas horarias de médicos ($M_{d, h}$)**: Cada médico `d` en cada franja horaria disponible `h` es un nodo con capacidad `1` hacia el sumidero `t` (garantizando que un médico no sea doblemente agendado en la misma hora).
+   - **Compatibilidad Paciente -> Médico/Horario**: Si el paciente `i` requiere la especialidad del médico `d` y sus horarios disponibles coinciden en la franja `h`, se agrega una arista dirigida desde el nodo del paciente `i` hacia el nodo de la franja horaria `M_{d, h}` con capacidad `1`.
+
+Complejidad:
+Utilizando el algoritmo de Dinic, la complejidad temporal es $O(V^2 E)$, donde:
+- $V$ (Vértices) está acotado por $O(P + D \cdot H)$, siendo $P$ la cantidad de pacientes, $D$ la cantidad de médicos y $H$ el promedio de franjas horarias por médico.
+- $E$ (Aristas) está acotado por $O(P \cdot D \cdot H)$ en el peor caso (si todos los pacientes coinciden con todos los médicos en todas sus franjas).
+En la práctica, para redes unitarias como esta (bipartitas con capacidades 1), Dinic corre extremadamente rápido en $O(E \sqrt{V})$.
 """
 
-"""
-Tenemos una red donde tenemos:
-    - Un sumidero que conecta a
-    - n clubes, de los cuales estos conectan con
-    - m miembros, de los cuales estan conectados a uno de los
-    - p partidos politicos, que conectan a una
-    - fuente
-"""
 
-# Diccionario: Miembro --> (lista de clubes, part pol)
 from Backtracking.grafo import Grafo
 
-def ej15(miembros):
+def programar_citas(medicos, pacientes):
+    """
+    medicos: lista de dicts -> {'id': str/int, 'especialidad': str, 'horarios': set/list}
+    pacientes: lista de dicts -> {'id': str/int, 'especialidad': str, 'horarios': set/list}
+    """
+    red = Grafo(True, [])
+    s = "S"
+    t = "T"
 
-    red = Grafo(False, [])
-    s = 's' # Fuente
-    t = 't' # Sumidero
-    red.agregar_vertice(s)
-    red.agregar_vertice(t)
+    # 1. Conectar Fuente -> Pacientes
+    for p in pacientes:
+        p_id = f"P_{p['id']}"
+        red.agregar_arista(s, p_id, 1)
 
-    clubes = set()
-    part_pol = set()
+        # 2. Conectar Paciente -> Franja Horaria del Médico compatible
+        for m in medicos:
+            if m['especialidad'] == p['especialidad']:
+                # Horarios comunes
+                horarios_comunes = set(p['horarios']).intersection(set(m['horarios']))
+                for h in horarios_comunes:
+                    m_slot = f"M_{m['id']}_H_{h}"
+                    red.agregar_arista(p_id, m_slot, 1)
 
-    n = len(miembros)
+    # 3. Conectar Franja Horaria del Médico -> Sumidero
+    for m in medicos:
+        for h in m['horarios']:
+            m_slot = f"M_{m['id']}_H_{h}"
+            red.agregar_arista(m_slot, t, 1)
 
-    for miembro in miembros.keys():
-
-        miembro = ('miembro', miembro)
-        partido = ('part_pol', miembros[miembro][1])
-        red.agregar_vertice(miembro)
-
-        for club in miembros[miembro][0]:
-            v_club = ('club', club)
-            if club not in clubes:
-                clubes.add(club)
-                red.agregar_vertice(v_club)
-                red.agregar_arista(s, v_club,1)
-            red.agregar_arista(v_club, miembro,1)
-
-        if partido not in part_pol:
-            part_pol.add(partido)
-            red.agregar_vertice(partido)
-            red.agregar_arista(partido,t,n//2)
-
-    flujo_max, red_residual = flujo(red,s,t)
-
-    # Si no fue posible asignar todos los representantes
-    if flujo_max != len(clubes):
-        return -1
-
-    return solucion_reconstruida(red_residual)
-
-def solucion_reconstruida(red_residual, clubes):
-    representantes = {}
-
-    for club in clubes:
-        v_club = ('club', club)
-        for miembro in red_residual.obtener_adyacentes(v_club):
-            if red_residual.peso_arista(v_club, miembro) == 0:
-                representantes[club] = miembro[1]
-                break
-
-    return representantes
+    # Calcular flujo máximo (número óptimo de citas)
+    max_citas, red_residual = flujo(s, t)
+    return max_citas
