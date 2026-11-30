@@ -30,4 +30,12 @@ $ \max(\sum_{i=0}^{n} X_i )$
 
 ## 4. Restricciones
 
-$ X_u + X_v \leq 1 \quad \forall (u,v) \in E $
+$ X_i + \sum_{j\in adj(X_i)}^{} X_j \leq 1 + M(1-X_i) \quad \forall i \in \{1,..,n\} $
+
+- Si $X_i$ es 0, entonces la suma de los adj debe ser <= INF. Por lo cual cumple.
+- Si $X_I$ es 1, entonces la suma de los adj debe ser 0, ya que la suma entre ambos es menor o igual a 1.
+
+Tambien puede usarse esta restriccion en vez de la anterior:
+
+$X_i+X_j\leq 1
+\quad \forall i\in V,\ \forall j\in adj(i)$
