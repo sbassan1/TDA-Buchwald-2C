@@ -22,7 +22,8 @@ Queremos encontrar la maxima cantidad de vertices que cumplan con la condicion d
 $\max(\sum_{i=0}^{n} Y_i)$
 
 ---
-
 ## 4. Restricciones
 
-$ Y_i + \sum_{j \in adj(V_i)}^{} Y_j \leq $
+Tenemos que si la suma de los adjacentes activos de Y_i es mayor o igual a la cantidad de vertices activos en total - 1, entonces ese vertice pertenece a el clique
+
+$$\sum_{j \in \text{adj}(i)} Y_j + M(1 - Y_i) \ge \left(\sum_{k \in V} Y_k\right) - 1 \quad \forall i \in V$$
