@@ -13,13 +13,3 @@ def vertex_bipartisation_optimo(grafo):
     # TODO: implementar solución usando backtracking
     pass
 
-
-"""
-Ejercicio 7:
-El problema de 3-Coloreo con permitidos (3CP) se define como: Dado un grafo y una lista para cada vértice
-Listu(v) c {rojo, verde, azul} de colores disponibles para ese vértice, ¿es posible pintar a cada uno de sus
-vértices con uno de sus colores válidos de tal forma que ningún vértice coincida en color con uno de sus
-adyacentes?
-
-Demostrar que 3-Coloreo con permitidos es un problema NP-Completo.
-"""
