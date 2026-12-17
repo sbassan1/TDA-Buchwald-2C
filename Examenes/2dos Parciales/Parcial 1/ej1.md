@@ -13,7 +13,7 @@
 
 ## 2. Variables de Decisión
 
-$ X_i \in \{0,1\}, \forall i \in \{1,..,n\}$ : Nos dice si la charla i esta en el scheduling
+$X_i \in \{0,1\}, \forall i \in \{1,..,n\}$ : Nos dice si la charla i esta en el scheduling
 
 ---
 
@@ -21,15 +21,13 @@ $ X_i \in \{0,1\}, \forall i \in \{1,..,n\}$ : Nos dice si la charla i esta en e
 
 Queremos maximizar la cantidad de charlas elegidos que no se solapen.
 
-$ \max(\sum_{i=0}^{n} X_i )$
-
---- 
+$\max(\sum_{i=0}^{n} X_i )$
 
 ## 4. Restricciones
 
 Queremos que para cada charla 'i' elegida no tenga solapamientos con las charlas dentro de ellas
 
-$ \forall i : \quad X_i + (\sum_{j \in solapa(Y_i)}^{} X_j) <= 1 + M(1-X_i) $
+$\forall i : X_i + (\sum_{j \in solapa(Y_i)}^{} X_j) <= 1 + M(1-X_i)$
 
 
 ---

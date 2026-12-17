@@ -10,7 +10,6 @@
 > Implementar un modelo de programación lineal que dada la información de los habitantes (a qué clubes son miembros, a qué partido pertenecen), nos permita obtener los representantes válidos, que además minimicen la cantidad de simpatizantes a un mismo partido político. Indicar la cantidad de inecuaciones definidas en el modelo.
 
 ---
-
 ### Constantes:
 
 - $M \in \{1,..,n_m\}$ : Miembros 
